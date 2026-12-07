@@ -2,14 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Expand, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GALLERY_PLATES, GalleryPlate } from '../data/cafeData';
-import { BrandMark } from './BrandMark';
 
 const GALLERY_FILTERS = [
   'All',
-  'Signature Dishes',
-  'Shakes & Coffee',
-  'Cafe Ambience',
-  'Celebrations',
+  'Food & Drinks',
+  'Cafe Interior & Brand',
+  'Celebrations & Decor',
 ] as const;
 
 type GalleryFilter = (typeof GALLERY_FILTERS)[number];
@@ -60,13 +58,14 @@ export const GallerySection: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="space-y-3 max-w-2xl">
             <p className="text-xs sm:text-sm uppercase tracking-[0.22em] text-[#C8A45D] font-medium">
-              07. Visual Gallery
+              07. Complete Photo Gallery
             </p>
             <h2 className="font-serif text-3xl sm:text-5xl font-semibold text-[#F5EFE6]">
-              Atmosphere, Craft &amp; Signature Plates
+              Atmosphere, Food &amp; Celebrations
             </h2>
             <p className="text-sm sm:text-base text-[#B6ADA0]">
-              Browse our curated gallery showcase. Select any frame to open the full-screen view.
+              Explore every photograph from Black Bird&apos;s Cafe—tap any photo to open the
+              full-resolution gallery viewer.
             </p>
           </div>
 
@@ -97,8 +96,8 @@ export const GallerySection: React.FC = () => {
           </div>
         </div>
 
-        {/* Editorial Bento / Masonry Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 auto-rows-[230px] sm:auto-rows-[260px]">
+        {/* Editorial Bento Grid of All 21 Photos */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 auto-rows-[250px] sm:auto-rows-[270px]">
           {visiblePlates.map((plate, idx) => (
             <motion.button
               key={plate.id}
@@ -107,39 +106,31 @@ export const GallerySection: React.FC = () => {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.45, delay: Math.min(idx * 0.05, 0.25) }}
+              transition={{ duration: 0.4, delay: Math.min((idx % 6) * 0.04, 0.2) }}
               className={`group relative rounded-sm overflow-hidden card-surface card-surface-hover text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D24] ${
                 filter === 'All' && plate.spanClass ? plate.spanClass : ''
               }`}
             >
-              {plate.photoSrc ? (
-                <>
-                  <img
-                    src={plate.photoSrc}
-                    alt={plate.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/90 via-[#0B0B0C]/25 to-transparent" />
-                </>
-              ) : (
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_30%,rgba(217,93,36,0.16),rgba(13,13,16,0.98)_70%)] flex items-center justify-center">
-                  <div className="opacity-45 group-hover:opacity-75 group-hover:scale-105 transition-all duration-300">
-                    <BrandMark size="md" showWordmark={false} />
-                  </div>
-                </div>
-              )}
+              <img
+                src={plate.photoSrc}
+                alt={plate.title}
+                className={`w-full h-full object-cover ${
+                  plate.objectPosition || 'object-center'
+                } transition-transform duration-500 group-hover:scale-105`}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/92 via-[#0B0B0C]/20 to-transparent" />
 
-              <div className="absolute top-4 right-4 w-9 h-9 rounded-sm bg-[#0B0B0C]/75 border border-[#C8A45D]/25 flex items-center justify-center text-[#F5EFE6] opacity-75 group-hover:opacity-100 group-hover:border-[#D95D24] transition-all">
+              <div className="absolute top-3.5 right-3.5 w-9 h-9 rounded-sm bg-[#0B0B0C]/75 border border-[#C8A45D]/25 flex items-center justify-center text-[#F5EFE6] opacity-75 group-hover:opacity-100 group-hover:border-[#D95D24] transition-all">
                 <Expand className="w-4 h-4" />
               </div>
 
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                 <p className="text-[11px] uppercase tracking-[0.2em] text-[#C8A45D]">
                   {plate.category}
                 </p>
-                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#F5EFE6] mt-1">
+                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#F5EFE6] mt-0.5">
                   {plate.title}
                 </h3>
                 <p className="text-xs text-[#B6ADA0] mt-1 line-clamp-2">{plate.caption}</p>
@@ -181,21 +172,13 @@ export const GallerySection: React.FC = () => {
               </button>
             </div>
 
-            <div className="relative aspect-[16/10] bg-[#0B0B0C] flex items-center justify-center">
-              {activePlate.photoSrc ? (
-                <img
-                  src={activePlate.photoSrc}
-                  alt={activePlate.title}
-                  className="w-full h-full object-contain"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center p-8 text-center">
-                  <BrandMark size="lg" showWordmark={false} />
-                  <p className="font-serif text-2xl text-[#F5EFE6] mt-5">{activePlate.title}</p>
-                  <p className="text-sm text-[#B6ADA0] mt-2 max-w-md">{activePlate.caption}</p>
-                </div>
-              )}
+            <div className="relative h-[58vh] sm:h-[66vh] bg-[#0B0B0C] flex items-center justify-center p-2">
+              <img
+                src={activePlate.photoSrc}
+                alt={activePlate.title}
+                className="max-w-full max-h-full object-contain"
+                referrerPolicy="no-referrer"
+              />
 
               {visiblePlates.length > 1 && (
                 <>
@@ -207,7 +190,7 @@ export const GallerySection: React.FC = () => {
                         (lightboxIndex - 1 + visiblePlates.length) % visiblePlates.length
                       )
                     }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-sm bg-[#0B0B0C]/80 border border-[#C8A45D]/25 flex items-center justify-center text-[#F5EFE6] hover:border-[#D95D24] cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-sm bg-[#0B0B0C]/85 border border-[#C8A45D]/25 flex items-center justify-center text-[#F5EFE6] hover:border-[#D95D24] cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -215,7 +198,7 @@ export const GallerySection: React.FC = () => {
                     type="button"
                     aria-label="Next image"
                     onClick={() => setLightboxIndex((lightboxIndex + 1) % visiblePlates.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-sm bg-[#0B0B0C]/80 border border-[#C8A45D]/25 flex items-center justify-center text-[#F5EFE6] hover:border-[#D95D24] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-sm bg-[#0B0B0C]/85 border border-[#C8A45D]/25 flex items-center justify-center text-[#F5EFE6] hover:border-[#D95D24] cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>

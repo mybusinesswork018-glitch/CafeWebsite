@@ -375,15 +375,27 @@ export const LocationContactFooter: React.FC = () => {
         </div>
       </footer>
 
-      {/* Floating WhatsApp Quick-Chat Button */}
+      {/* Fixed Bottom-Left WhatsApp Button (9316676958) */}
       <a
-        href={buildWhatsAppUrl("Hello Black Bird's Cafe, I have an inquiry.")}
+        href="https://wa.me/919316676958"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with Black Bird's Cafe on WhatsApp"
-        className="fixed bottom-5 right-5 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#D95D24] hover:bg-[#EA7339] text-[#F5EFE6] shadow-[0_10px_30px_rgba(217,93,36,0.48)] border border-[#C8A45D]/40 flex items-center justify-center transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A45D]"
+        aria-label="Chat with Black Bird's Cafe on WhatsApp +91 93166 76958"
+        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2.5 h-12 px-4 sm:px-5 rounded-full bg-[#131316]/95 backdrop-blur-md text-[#F5EFE6] border border-[#25D366]/60 hover:border-[#25D366] shadow-[0_10px_28px_rgba(0,0,0,0.65)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
       >
-        <MessageCircle className="w-6 h-6" />
+        <span className="w-7 h-7 rounded-full bg-[#25D366] text-[#0B0B0C] flex items-center justify-center shrink-0">
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="w-4 h-4"
+            aria-hidden="true"
+          >
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.78 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.07c-.24.68-1.42 1.3-1.95 1.38-.51.08-1.14.11-1.84-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5-4.44-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.78-.37h.57c.18 0 .43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.15.2-.3.4-.25.67-.15.27.1 1.73.81 2.03.96.3.15.49.22.56.34.08.13.08.73-.16 1.41z" />
+          </svg>
+        </span>
+        <span className="text-xs font-semibold tracking-wide whitespace-nowrap">
+          WhatsApp
+        </span>
       </a>
     </>
   );

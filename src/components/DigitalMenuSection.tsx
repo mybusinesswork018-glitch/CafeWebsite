@@ -136,7 +136,23 @@ export const DigitalMenuSection: React.FC<DigitalMenuSectionProps> = ({
         ) : (
           <div className="rounded-sm card-surface p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8 space-y-4">
+              {activeCategory.photoSrc && (
+                <div className="lg:col-span-3">
+                  <div className="aspect-[4/3] lg:aspect-square rounded-sm overflow-hidden border border-[#C8A45D]/20 bg-[#0D0D10]">
+                    <img
+                      src={activeCategory.photoSrc}
+                      alt={`${activeCategory.name} at Black Bird's Cafe`}
+                      className={`w-full h-full object-cover ${
+                        activeCategory.id === 'mocktails' ? 'object-right' : 'object-center'
+                      }`}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className={`${activeCategory.photoSrc ? 'lg:col-span-5' : 'lg:col-span-8'} space-y-4`}>
                 <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.2em] text-[#C8A45D]">
                   <span>Selected Category</span>
                   <span aria-hidden="true">·</span>
@@ -146,10 +162,9 @@ export const DigitalMenuSection: React.FC<DigitalMenuSectionProps> = ({
                   {activeCategory.name}
                 </h3>
                 <p className="text-[#B6ADA0] text-base leading-relaxed max-w-2xl">
-                  {activeCategory.subtitle}. To uphold strict price accuracy, itemized dishes and
-                  exact ₹ pricing appear here directly from Black Bird&apos;s Cafe&apos;s verified
-                  menu board. You can also request today&apos;s full {activeCategory.name} menu or
-                  place a Dine-in / Takeaway order immediately via WhatsApp or phone.
+                  {activeCategory.subtitle}. Prepared fresh to order for Dine-in &amp; Takeaway.
+                  Request today&apos;s complete {activeCategory.name} menu &amp; ₹ pricing directly
+                  on WhatsApp or by calling our Naroda counter.
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#B6ADA0]">
                   <span>Typical Spend: {CAFE_INFO.priceRange}</span>

@@ -11,7 +11,12 @@ import {
   Soup,
   ArrowUpRight,
 } from 'lucide-react';
-import { FOOD_CATEGORIES, FoodCategory } from '../data/cafeData';
+import {
+  CAFE_MEDIA,
+  FOOD_CATEGORIES,
+  FoodCategory,
+  SIGNATURE_DISHES,
+} from '../data/cafeData';
 import { TiltCard } from './TiltCard';
 
 interface CategoriesAndShowcaseProps {
@@ -60,8 +65,8 @@ export const CategoriesAndShowcase: React.FC<CategoriesAndShowcaseProps> = ({
     return true;
   });
 
-  const handleCategoryClick = (cat: FoodCategory) => {
-    onSelectCategoryForMenu(cat.id);
+  const handleCategoryClick = (categoryId: string) => {
+    onSelectCategoryForMenu(categoryId);
     const menuEl = document.getElementById('menu');
     if (menuEl) {
       menuEl.scrollIntoView({ behavior: 'smooth' });
@@ -77,11 +82,11 @@ export const CategoriesAndShowcase: React.FC<CategoriesAndShowcaseProps> = ({
               02. Culinary &amp; Beverage Showcase
             </p>
             <h2 className="font-serif text-3xl sm:text-5xl font-semibold text-[#F5EFE6]">
-              Ten Curated Cravings, Crafted Fresh Daily
+              Signature Plates &amp; Ten Curated Categories
             </h2>
             <p className="text-[#B6ADA0] text-sm sm:text-base">
-              Explore our complete kitchen &amp; beverage bar categories—from oven-baked pizzas and
-              wok-tossed starters to indulgent thick shakes and craft mocktails.
+              Freshly prepared dishes and chilled coolers from the Black Bird&apos;s Cafe kitchen,
+              available for Dine-in and Takeaway.
             </p>
           </div>
 
@@ -113,70 +118,121 @@ export const CategoriesAndShowcase: React.FC<CategoriesAndShowcaseProps> = ({
           </div>
         </div>
 
-        {/* 3D Tilt Showcase Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {visibleCategories.map((cat, idx) => {
+        {/* Signature Food & Beverage Photography Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+          {SIGNATURE_DISHES.map((dish, idx) => (
+            <motion.div
+              key={dish.id}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.45, delay: Math.min(idx * 0.05, 0.25) }}
+            >
+              <TiltCard maxTilt={5} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => handleCategoryClick(dish.categoryId)}
+                  className="w-full h-full text-left rounded-sm card-surface card-surface-hover overflow-hidden flex flex-col justify-between group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D24]"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E0E11] border-b border-[#C8A45D]/14">
+                    <img
+                      src={dish.photoSrc}
+                      alt={dish.title}
+                      className={`w-full h-full object-cover ${
+                        dish.objectPosition || 'object-center'
+                      } transition-transform duration-500 group-hover:scale-105`}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/70 via-transparent to-transparent" />
+                    <span className="absolute bottom-3 left-4 text-[11px] uppercase tracking-[0.2em] text-[#C8A45D] font-medium">
+                      {dish.categoryLabel}
+                    </span>
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-serif text-2xl font-semibold text-[#F5EFE6] group-hover:text-[#EA7339] transition-colors">
+                          {dish.title}
+                        </h3>
+                        <ArrowUpRight className="w-4 h-4 text-[#C8A45D] opacity-60 group-hover:opacity-100 shrink-0" />
+                      </div>
+                      <p className="mt-1.5 text-sm text-[#B6ADA0] leading-relaxed">
+                        {dish.description}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              </TiltCard>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* 10 Category Navigation Cards */}
+        <div className="mb-6 flex items-center justify-between">
+          <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#F5EFE6]">
+            Browse by Menu Category
+          </h3>
+          <span className="text-xs text-[#B6ADA0] tabular-nums">
+            {visibleCategories.length} categories
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          {visibleCategories.map((cat: FoodCategory, idx) => {
             const IconComponent = getCategoryIcon(cat.id);
             return (
               <motion.div
                 key={cat.id}
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.25) }}
+                transition={{ duration: 0.4, delay: Math.min(idx * 0.03, 0.2) }}
               >
-                <TiltCard maxTilt={5} className="h-full">
-                  <button
-                    type="button"
-                    onClick={() => handleCategoryClick(cat)}
-                    className="w-full h-full text-left rounded-sm card-surface card-surface-hover overflow-hidden flex flex-col justify-between group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D24]"
-                  >
-                    {/* Visual header area */}
-                    <div className="relative h-44 w-full overflow-hidden bg-[#0E0E11] border-b border-[#C8A45D]/12">
-                      {cat.photoSrc ? (
-                        <>
-                          <img
-                            src={cat.photoSrc}
-                            alt={`${cat.name} at Black Bird's Cafe`}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/80 via-transparent to-transparent" />
-                        </>
-                      ) : (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-[radial-gradient(circle_at_50%_40%,rgba(217,93,36,0.12),rgba(12,12,15,0.95)_75%)]">
-                          <div className="w-14 h-14 rounded-full border border-[#C8A45D]/25 bg-[#151519] flex items-center justify-center text-[#D95D24] group-hover:border-[#D95D24]/60 group-hover:scale-105 transition-all duration-300">
-                            <IconComponent className="w-6 h-6" />
-                          </div>
-                          <span className="mt-3 text-[11px] uppercase tracking-[0.2em] text-[#C8A45D]/80">
-                            {cat.aspectLabel}
-                          </span>
+                <button
+                  type="button"
+                  onClick={() => handleCategoryClick(cat.id)}
+                  className="w-full h-full text-left rounded-sm card-surface card-surface-hover overflow-hidden flex flex-col justify-between group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D24]"
+                >
+                  <div className="relative h-32 w-full overflow-hidden bg-[#0E0E11] border-b border-[#C8A45D]/12">
+                    {cat.photoSrc ? (
+                      <>
+                        <img
+                          src={cat.photoSrc}
+                          alt={`${cat.name} at Black Bird's Cafe`}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/80 via-transparent to-transparent" />
+                      </>
+                    ) : (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_40%,rgba(217,93,36,0.12),rgba(12,12,15,0.95)_75%)]">
+                        <div className="w-11 h-11 rounded-full border border-[#C8A45D]/25 bg-[#151519] flex items-center justify-center text-[#D95D24] group-hover:border-[#D95D24]/60 transition-colors">
+                          <IconComponent className="w-5 h-5" />
                         </div>
-                      )}
-                    </div>
-
-                    {/* Card Details */}
-                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-serif text-2xl font-semibold text-[#F5EFE6] group-hover:text-[#EA7339] transition-colors">
-                            {cat.name}
-                          </h3>
-                          <ArrowUpRight className="w-4 h-4 text-[#C8A45D] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
-                        </div>
-                        <p className="mt-1.5 text-sm text-[#B6ADA0] leading-relaxed">
-                          {cat.subtitle}
-                        </p>
+                        <span className="mt-2 text-[10px] uppercase tracking-[0.18em] text-[#C8A45D]/80">
+                          {cat.aspectLabel}
+                        </span>
                       </div>
+                    )}
+                  </div>
 
-                      <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#B6ADA0]">
-                        <span>{cat.serviceNote}</span>
-                        <span className="text-[#C8A45D] font-medium">View in Menu</span>
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-2">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-serif text-xl font-semibold text-[#F5EFE6] group-hover:text-[#EA7339] transition-colors">
+                          {cat.name}
+                        </h4>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A45D] opacity-60 group-hover:opacity-100 shrink-0" />
                       </div>
+                      <p className="mt-1 text-xs text-[#B6ADA0] leading-relaxed line-clamp-2">
+                        {cat.subtitle}
+                      </p>
                     </div>
-                  </button>
-                </TiltCard>
+                  </div>
+                </button>
               </motion.div>
             );
           })}
@@ -185,12 +241,23 @@ export const CategoriesAndShowcase: React.FC<CategoriesAndShowcaseProps> = ({
         {/* Dedicated Drinks & Cold Bar Editorial Highlight */}
         <div className="mt-14 rounded-sm card-surface p-6 sm:p-8 lg:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-3">
+            <div className="lg:col-span-3">
+              <div className="aspect-[4/4.3] rounded-sm overflow-hidden border border-[#C8A45D]/20">
+                <img
+                  src={CAFE_MEDIA.mintMocktails}
+                  alt="Chilled Mint & Lime Mojito Mocktails at Black Bird's Cafe"
+                  className="w-full h-full object-cover object-right"
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-5 space-y-3">
               <p className="text-xs uppercase tracking-[0.22em] text-[#C8A45D] font-medium">
                 Beverage Bar · Shakes, Coffee &amp; Mocktails
               </p>
               <h3 className="font-serif text-2xl sm:text-4xl font-semibold text-[#F5EFE6]">
-                From Velvety Thick Shakes to Midnight Espresso Pours
+                From Velvety Thick Shakes to Chilled Mint Coolers
               </h3>
               <p className="text-sm sm:text-base text-[#B6ADA0] leading-relaxed">
                 Pair your meal or unwind solo with rich blended Thick Shakes, freshly brewed Hot
@@ -198,12 +265,12 @@ export const CategoriesAndShowcase: React.FC<CategoriesAndShowcaseProps> = ({
                 11:00 PM.
               </p>
             </div>
-            <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
+            <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
               {FOOD_CATEGORIES.filter((c) => BEVERAGE_IDS.has(c.id)).map((drink) => (
                 <button
                   key={drink.id}
                   type="button"
-                  onClick={() => handleCategoryClick(drink)}
+                  onClick={() => handleCategoryClick(drink.id)}
                   className="px-4 py-2.5 rounded-sm border border-[#C8A45D]/25 bg-[#0E0E11] hover:border-[#D95D24] text-sm font-medium text-[#F5EFE6] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   {drink.name}

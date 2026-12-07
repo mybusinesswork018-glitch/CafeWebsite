@@ -1,14 +1,15 @@
 import React from 'react';
 import { ArrowRight, MapPin, Phone, Star, Clock } from 'lucide-react';
 import { motion } from 'motion/react';
-import { BrandMark } from './BrandMark';
-import { CAFE_INFO } from '../data/cafeData';
+import { CAFE_INFO, CAFE_MEDIA } from '../data/cafeData';
 
 interface HeroSectionProps {
   heroPhotoSrc?: string;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ heroPhotoSrc }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  heroPhotoSrc = CAFE_MEDIA.heroLounge,
+}) => {
   return (
     <section
       id="home"
@@ -27,7 +28,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroPhotoSrc }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-7"
+            className="lg:col-span-6 space-y-7"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm tracking-[0.18em] uppercase text-[#C8A45D] font-medium">
               <span>{CAFE_INFO.businessType}</span>
@@ -37,15 +38,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroPhotoSrc }) => {
               <span>{CAFE_INFO.shortLocation}</span>
             </div>
 
-            <h1 className="font-serif text-[clamp(2.6rem,5.4vw,4.85rem)] leading-[1.04] font-semibold tracking-tight text-[#F5EFE6]">
-              Signature Dining &amp; Crafted Evenings at{' '}
+            <h1 className="font-serif text-[clamp(2.5rem,5vw,4.6rem)] leading-[1.04] font-semibold tracking-tight text-[#F5EFE6]">
+              Signature Dining &amp; Crafted Celebrations at{' '}
               <span className="italic font-medium text-[#D95D24]">Black Bird&apos;s Cafe</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-[#B6ADA0] leading-relaxed max-w-2xl">
-              Located at Pearl Villa and Plaza near Shalby Hospital in Naroda, Ahmedabad. Savor
-              oven-fresh pizzas, gourmet burgers, thick shakes, artisan coffee, and warm table
-              hospitality for Dine-in, Takeaway, and private celebrations.
+            <p className="text-base sm:text-lg text-[#B6ADA0] leading-relaxed max-w-xl">
+              Located at 325, Pearl Villa and Plaza near Shalby Hospital in Naroda, Ahmedabad.
+              Experience oven-fresh pizzas, grilled sandwiches, mocktails, thick shakes, and
+              custom-decorated spaces for birthdays and milestone gatherings.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -66,60 +67,40 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ heroPhotoSrc }) => {
             </div>
           </motion.div>
 
-          {/* Right Signature Visual Frame */}
+          {/* Right Signature Visual Composition */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.85, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5"
+            className="lg:col-span-6"
           >
-            <div className="relative aspect-[4/4.6] max-w-md mx-auto lg:max-w-none rounded-sm overflow-hidden card-surface p-4 sm:p-5">
-              <div className="relative w-full h-full rounded-sm overflow-hidden border border-[#C8A45D]/20 bg-[#0D0D10] flex flex-col justify-between">
-                {heroPhotoSrc ? (
-                  <>
-                    <img
-                      src={heroPhotoSrc}
-                      alt="Black Bird's Cafe signature dining presentation"
-                      className="absolute inset-0 w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                      fetchPriority="high"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/90 via-[#0B0B0C]/30 to-transparent" />
-                  </>
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(217,93,36,0.18),rgba(11,11,12,0.98)_72%)]"
-                  />
-                )}
+            <div className="relative rounded-sm overflow-hidden card-surface p-3 sm:p-4">
+              <div className="relative aspect-[4/3] w-full rounded-sm overflow-hidden border border-[#C8A45D]/20 bg-[#0D0D10]">
+                <img
+                  src={heroPhotoSrc}
+                  alt="Black Bird's Cafe interior lounge with brick branding wall, leafy ceiling, and cozy seating"
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                  fetchPriority="high"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C]/90 via-[#0B0B0C]/20 to-transparent" />
 
-                {/* Delicate architectural corner frame */}
-                <div className="relative z-10 flex items-center justify-between px-5 pt-5 text-[11px] uppercase tracking-[0.2em] text-[#C8A45D]">
-                  <span>Est. Naroda</span>
-                  <span className="tabular-nums">10 AM – 11 PM</span>
+                <div className="absolute top-4 inset-x-4 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#F5EFE6]/90">
+                  <span className="px-2.5 py-1 bg-[#0B0B0C]/75 backdrop-blur-sm border border-[#C8A45D]/25 rounded-sm">
+                    Pearl Villa &amp; Plaza
+                  </span>
+                  <span className="px-2.5 py-1 bg-[#0B0B0C]/75 backdrop-blur-sm border border-[#C8A45D]/25 rounded-sm tabular-nums">
+                    10 AM – 11 PM
+                  </span>
                 </div>
 
-                {!heroPhotoSrc && (
-                  <div className="relative z-10 flex flex-col items-center justify-center px-6 py-8 text-center">
-                    <div className="p-5 rounded-full border border-[#C8A45D]/25 bg-[#0B0B0C]/80 shadow-[0_0_60px_rgba(217,93,36,0.2)] mb-6">
-                      <BrandMark size="lg" showWordmark={false} />
-                    </div>
-                    <p className="font-serif text-2xl sm:text-3xl text-[#F5EFE6] tracking-wide">
-                      Black Bird&apos;s Cafe
-                    </p>
-                    <p className="mt-2 text-xs uppercase tracking-[0.22em] text-[#C8A45D]">
-                      Cafe · Restaurant · Celebrations
-                    </p>
-                  </div>
-                )}
-
-                <div className="relative z-10 px-5 pb-5 pt-4 border-t border-[#C8A45D]/15 bg-[#0B0B0C]/75 backdrop-blur-sm flex items-center justify-between gap-4">
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-[#0B0B0C]/80 backdrop-blur-sm border-t border-[#C8A45D]/20 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-xs text-[#B6ADA0] truncate">
                       325, Pearl Villa &amp; Plaza, Near Shalby Hospital
                     </p>
                     <p className="text-sm font-medium text-[#F5EFE6] mt-0.5 tabular-nums">
-                      {CAFE_INFO.priceRange}
+                      Dine-in &amp; Takeaway · {CAFE_INFO.priceRange}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
