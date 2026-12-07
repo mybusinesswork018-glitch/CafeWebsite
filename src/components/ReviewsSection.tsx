@@ -2,8 +2,11 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Star, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { CAFE_INFO } from '../data/cafeData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export const ReviewsSection: React.FC = () => {
+  const { t } = useLanguage();
+
   return (
     <section id="reviews" className="relative z-10 py-24 sm:py-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,15 +22,15 @@ export const ReviewsSection: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Verified Google Rating Metric */}
             <div className="lg:col-span-5 space-y-5 lg:border-r lg:border-[#C8A45D]/15 lg:pr-10">
-              <p className="text-xs sm:text-sm uppercase tracking-[0.22em] text-[#C8A45D] font-medium">
-                06. Guest Rating &amp; Trust
+              <p className="text-xs sm:text-sm uppercase tracking-[0.2em] text-[#C8A45D] font-medium">
+                {t.reviews.kicker}
               </p>
 
               <div className="flex items-baseline gap-3">
                 <span className="font-serif text-6xl sm:text-7xl font-semibold text-[#F5EFE6] tabular-nums leading-none">
                   {CAFE_INFO.googleRating}
                 </span>
-                <span className="text-lg text-[#B6ADA0] tabular-nums">/ 5.0</span>
+                <span className="text-lg text-[#B6ADA0] tabular-nums">{t.reviews.outOfFive}</span>
               </div>
 
               <div
@@ -50,11 +53,11 @@ export const ReviewsSection: React.FC = () => {
               </div>
 
               <p className="text-sm sm:text-base text-[#B6ADA0] leading-relaxed">
-                Verified Google Business Profile rating across{' '}
+                {t.reviews.ratingPrefix}{' '}
                 <strong className="text-[#F5EFE6] font-semibold tabular-nums">
-                  {CAFE_INFO.googleReviewCount} guest reviews
+                  {t.reviews.reviewsBold}
                 </strong>{' '}
-                in Naroda, Ahmedabad.
+                {t.reviews.locationSuffix}
               </p>
             </div>
 
@@ -62,19 +65,18 @@ export const ReviewsSection: React.FC = () => {
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-2">
                 <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#F5EFE6]">
-                  Consistently Rated Across Naroda&apos;s Dining Community
+                  {t.reviews.headline}
                 </h2>
                 <p className="text-sm sm:text-base text-[#B6ADA0] leading-relaxed">
-                  Guests visit Black Bird&apos;s Cafe for Dine-in meals, quick Takeaway, and evening
-                  celebrations—backed by hundreds of verified ratings on Google Maps.
+                  {t.reviews.description}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                 <div className="rounded-sm bg-[#0D0D10] border border-white/[0.08] p-4 space-y-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#C8A45D]" />
-                  <p className="text-sm font-medium text-[#F5EFE6]">479 Google Reviews</p>
-                  <p className="text-xs text-[#B6ADA0]">Verified Google Business Profile</p>
+                  <p className="text-sm font-medium text-[#F5EFE6]">{t.reviews.card1Title}</p>
+                  <p className="text-xs text-[#B6ADA0]">{t.reviews.card1Sub}</p>
                 </div>
 
                 <div className="rounded-sm bg-[#0D0D10] border border-white/[0.08] p-4 space-y-1.5">
@@ -82,13 +84,13 @@ export const ReviewsSection: React.FC = () => {
                   <p className="text-sm font-medium text-[#F5EFE6] tabular-nums">
                     {CAFE_INFO.priceRange}
                   </p>
-                  <p className="text-xs text-[#B6ADA0]">Reported guest spend range</p>
+                  <p className="text-xs text-[#B6ADA0]">{t.reviews.card2Sub}</p>
                 </div>
 
                 <div className="rounded-sm bg-[#0D0D10] border border-white/[0.08] p-4 space-y-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#C8A45D]" />
-                  <p className="text-sm font-medium text-[#F5EFE6]">Dine-in &amp; Takeaway</p>
-                  <p className="text-xs text-[#B6ADA0]">Open daily until 11:00 PM</p>
+                  <p className="text-sm font-medium text-[#F5EFE6]">{t.reviews.card3Title}</p>
+                  <p className="text-xs text-[#B6ADA0]">{t.reviews.card3Sub}</p>
                 </div>
               </div>
 
@@ -97,10 +99,10 @@ export const ReviewsSection: React.FC = () => {
                   href={CAFE_INFO.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-[#F5EFE6] border border-[#C8A45D]/40 hover:border-[#D95D24] hover:bg-white/[0.04] rounded-sm transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2.5 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-[#F5EFE6] border border-[#C8A45D]/40 hover:border-[#D95D24] hover:bg-white/[0.04] rounded-sm transition-colors text-center"
                 >
-                  Read Verified Reviews on Google Maps
-                  <ExternalLink className="w-4 h-4 text-[#C8A45D]" />
+                  <span>{t.reviews.ctaButton}</span>
+                  <ExternalLink className="w-4 h-4 text-[#C8A45D] shrink-0" />
                 </a>
               </div>
             </div>

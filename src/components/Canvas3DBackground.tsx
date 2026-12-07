@@ -13,6 +13,22 @@ interface EmberParticle {
   phase: number;
 }
 
+function createGlowSprite(rgb: string): HTMLCanvasElement {
+  const sprite = document.createElement('canvas');
+  sprite.width = 48;
+  sprite.height = 48;
+  const sCtx = sprite.getContext('2d');
+  if (sCtx) {
+    const grad = sCtx.createRadialGradient(24, 24, 0, 24, 24, 24);
+    grad.addColorStop(0, `rgba(${rgb}, 0.85)`);
+    grad.addColorStop(0.35, `rgba(${rgb}, 0.25)`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, 48, 48);
+  }
+  return sprite;
+}
+
 export const Canvas3DBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -28,7 +44,7 @@ export const Canvas3DBackground: React.FC = () => {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       width = window.innerWidth;
@@ -42,7 +58,13 @@ export const Canvas3DBackground: React.FC = () => {
 
     resize();
 
-    const particleCount = width < 768 ? 42 : 76;
+    const sprites = {
+      orange: createGlowSprite('217, 93, 36'),
+      gold: createGlowSprite('200, 164, 93'),
+      ivory: createGlowSprite('245, 239, 230'),
+    };
+
+    const particleCount = width < 768 ? 32 : 60;
     const focalLength = 520;
     const depthSpan = 900;
 
@@ -77,41 +99,19 @@ export const Canvas3DBackground: React.FC = () => {
       scrollTarget = window.scrollY;
     };
 
-    const onVisibility = () => {
-      isHidden = document.hidden;
-    };
-
-    window.addEventListener('resize', resize, { passive: true });
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    document.addEventListener('visibilitychange', onVisibility);
-
     let time = 0;
 
     const renderFrame = () => {
+      if (isHidden) return;
+
       ctx.clearRect(0, 0, width, height);
 
       pointer.currentX += (pointer.targetX - pointer.currentX) * 0.04;
       pointer.currentY += (pointer.targetY - pointer.currentY) * 0.04;
-      scrollCurrent += (scrollTarget - scrollCurrent) * 0.06;
+      scrollCurrent += (scrollTarget - scrollCurrent) * 0.08;
 
       const cx = width * 0.5 + pointer.currentX * 26;
       const cy = height * 0.45 + pointer.currentY * 18;
-
-      // Subtle cinematic volumetric orange & gold horizon glow
-      const warmGlow = ctx.createRadialGradient(
-        cx,
-        height * 0.28 - (scrollCurrent * 0.05) % 240,
-        10,
-        cx,
-        height * 0.28,
-        Math.max(width, height) * 0.65
-      );
-      warmGlow.addColorStop(0, 'rgba(217, 93, 36, 0.09)');
-      warmGlow.addColorStop(0.45, 'rgba(200, 164, 93, 0.035)');
-      warmGlow.addColorStop(1, 'rgba(11, 11, 12, 0)');
-      ctx.fillStyle = warmGlow;
-      ctx.fillRect(0, 0, width, height);
 
       // Subtle 3D architectural perspective arcs
       ctx.save();
@@ -123,13 +123,13 @@ export const Canvas3DBackground: React.FC = () => {
         ctx.beginPath();
         ctx.ellipse(0, 40 + ring * 30, rx, ry, ring === 0 ? -0.14 : 0.1, 0, Math.PI * 2);
         ctx.strokeStyle =
-          ring === 0 ? 'rgba(200, 164, 93, 0.07)' : 'rgba(217, 93, 36, 0.06)';
+          ring === 0 ? 'rgba(200, 164, 93, 0.06)' : 'rgba(217, 93, 36, 0.05)';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
       ctx.restore();
 
-      // Project & depth-sort 3D particles
+      // Project & render 3D particles using pre-rendered glow sprites
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
@@ -145,11 +145,12 @@ export const Canvas3DBackground: React.FC = () => {
           if (p.z > depthSpan + 80) p.z = 70;
         }
 
-        const parallaxX = p.x - pointer.currentX * (1 - p.z / depthSpan) * 75;
+        const parallaxX = p.x - pointer.currentX * (1 - p.z / depthSpan) * 70;
         const parallaxY =
-          p.y - pointer.currentY * (1 - p.z / depthSpan) * 55 - (scrollCurrent * 0.14 * (1 - p.z / depthSpan));
+          p.y -
+          pointer.currentY * (1 - p.z / depthSpan) * 50 -
+          scrollCurrent * 0.14 * (1 - p.z / depthSpan);
 
-        // Wrap vertical parallax cleanly so particles remain visible across long scrolls
         const wrappedY =
           ((((parallaxY + height * 0.75) % (height * 1.5)) + height * 1.5) % (height * 1.5)) -
           height * 0.75;
@@ -158,49 +159,45 @@ export const Canvas3DBackground: React.FC = () => {
         const screenX = width * 0.5 + parallaxX * scale;
         const screenY = height * 0.5 + wrappedY * scale;
 
-        if (screenX < -20 || screenX > width + 20 || screenY < -20 || screenY > height + 20) {
+        if (screenX < -24 || screenX > width + 24 || screenY < -24 || screenY > height + 24) {
           continue;
         }
 
         const pulse = prefersReducedMotion ? 1 : 0.75 + 0.25 * Math.sin(time * 0.015 + p.phase);
-        const depthFade = Math.max(0.1, 1 - p.z / (depthSpan + 120));
+        const depthFade = Math.max(0.12, 1 - p.z / (depthSpan + 120));
         const finalAlpha = p.alpha * depthFade * pulse;
-        const projectedRadius = Math.max(0.6, p.radius * scale * 2.1);
+        const spriteSize = Math.max(4, p.radius * scale * 9);
 
-        let colorRgb = '217, 93, 36';
-        if (p.hue === 'gold') colorRgb = '200, 164, 93';
-        if (p.hue === 'ivory') colorRgb = '245, 239, 230';
-
-        if (projectedRadius > 1.8) {
-          const halo = ctx.createRadialGradient(
-            screenX,
-            screenY,
-            0,
-            screenX,
-            screenY,
-            projectedRadius * 4.2
-          );
-          halo.addColorStop(0, `rgba(${colorRgb}, ${finalAlpha * 0.75})`);
-          halo.addColorStop(1, `rgba(${colorRgb}, 0)`);
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(screenX, screenY, projectedRadius * 4.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = `rgba(${colorRgb}, ${finalAlpha})`;
-        ctx.beginPath();
-        ctx.arc(screenX, screenY, projectedRadius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = finalAlpha;
+        ctx.drawImage(
+          sprites[p.hue],
+          screenX - spriteSize * 0.5,
+          screenY - spriteSize * 0.5,
+          spriteSize,
+          spriteSize
+        );
       }
 
+      ctx.globalAlpha = 1;
       time += 1;
-      if (!prefersReducedMotion && !isHidden) {
-        animationId = window.requestAnimationFrame(renderFrame);
-      } else if (!prefersReducedMotion && isHidden) {
+
+      if (!prefersReducedMotion) {
         animationId = window.requestAnimationFrame(renderFrame);
       }
     };
+
+    const onVisibility = () => {
+      isHidden = document.hidden;
+      if (!isHidden && !prefersReducedMotion) {
+        window.cancelAnimationFrame(animationId);
+        animationId = window.requestAnimationFrame(renderFrame);
+      }
+    };
+
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
 
     renderFrame();
 

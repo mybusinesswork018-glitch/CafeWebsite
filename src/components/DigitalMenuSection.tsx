@@ -6,6 +6,7 @@ import {
   VERIFIED_MENU_ITEMS,
   buildWhatsAppUrl,
 } from '../data/cafeData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface DigitalMenuSectionProps {
   selectedCategoryId: string;
@@ -16,12 +17,17 @@ export const DigitalMenuSection: React.FC<DigitalMenuSectionProps> = ({
   selectedCategoryId,
   onSelectCategoryId,
 }) => {
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
 
   const activeCategory = useMemo(
     () => FOOD_CATEGORIES.find((c) => c.id === selectedCategoryId) ?? FOOD_CATEGORIES[0],
     [selectedCategoryId]
   );
+
+  const activeCategoryText = t.showcase.categories[activeCategory.id];
+  const activeName = activeCategoryText?.name ?? activeCategory.name;
+  const activeSubtitle = activeCategoryText?.subtitle ?? activeCategory.subtitle;
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -45,15 +51,16 @@ export const DigitalMenuSection: React.FC<DigitalMenuSectionProps> = ({
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="space-y-3 max-w-2xl">
-            <p className="text-xs sm:text-sm uppercase tracking-[0.22em] text-[#C8A45D] font-medium">
-              03. Digital Food &amp; Beverage Menu
+            <p className="text-xs sm:text-sm uppercase tracking-[0.2em] text-[#C8A45D] font-medium">
+              {t.menu.kicker}
             </p>
             <h2 className="font-serif text-3xl sm:text-5xl font-semibold text-[#F5EFE6]">
-              Explore the Black Bird&apos;s Menu
+              {t.menu.headline}
             </h2>
             <p className="text-sm sm:text-base text-[#B6ADA0]">
-              Average spend <span className="text-[#F5EFE6] tabular-nums">{CAFE_INFO.priceRange}</span>{' '}
-              · Available for Dine-in &amp; Takeaway daily from{' '}
+              {t.menu.spendPrefix}{' '}
+              <span className="text-[#F5EFE6] tabular-nums">{CAFE_INFO.priceRange}</span> ·{' '}
+              {t.menu.availableNote}{' '}
               <span className="text-[#F5EFE6] tabular-nums">{CAFE_INFO.openingTime}</span>.
             </p>
           </div>
@@ -65,8 +72,8 @@ export const DigitalMenuSection: React.FC<DigitalMenuSectionProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter category or dish..."
-              aria-label="Filter menu items"
+              placeholder={t.menu.searchPlaceholder}
+              aria-label={t.menu.searchAria}
               className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#131316] border border-[#C8A45D]/20 focus:border-[#D95D24] rounded-sm text-[#F5EFE6] placeholder:text-[#B6ADA0]/60 focus:outline-none"
             />
           </div>
@@ -75,16 +82,25 @@ export const DigitalMenuSection: React.FC<DigitalMenuSectionProps> = ({
         {/* Category Tabs */}
         <div
           role="tablist"
-          aria-label="Menu Categories"
-          className="flex items-center gap-2 overflow-x-auto pb-3 mb-8 border-b border-white/[0.08]"
+          aria-label={t.showcase.browseTitle}
+          className="flex flex-wrap items-center gap-2 pb-4 mb-8 border-b border-white/[0.08]"
         >
-          {FOOD_CATEGORIES.filter((cat) =>
-            !searchQuery.trim()
-              ? true
-              : cat.name.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
-                cat.subtitle.toLowerCase().includes(searchQuery.trim().toLowerCase())
-          ).map((cat) => {
+          {FOOD_CATEGORIES.filter((cat) => {
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.trim().toLowerCase();
+            const localizedName = (t.showcase.categories[cat.id]?.name ?? cat.name).toLowerCase();
+            const localizedSub = (
+              t.showcase.categories[cat.id]?.subtitle ?? cat.subtitle
+            ).toLowerCase();
+            return (
+              cat.name.toLowerCase().includes(q) ||
+              cat.subtitle.toLowerCase().includes(q) ||
+              localizedName.includes(q) ||
+              localizedSub.includes(q)
+            );
+          }).map((cat) => {
             const isActive = cat.id === activeCategory.id;
+            const label = t.showcase.categories[cat.id]?.name ?? cat.name;
             return (
               <button
                 key={cat.id}
@@ -92,13 +108,13 @@ export const DigitalMenuSection: React.FC<DigitalMenuSectionProps> = ({
                 aria-selected={isActive}
                 type="button"
                 onClick={() => onSelectCategoryId(cat.id)}
-                className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'bg-[#D95D24] text-[#F5EFE6]'
                     : 'bg-[#131316] text-[#B6ADA0] border border-[#C8A45D]/14 hover:text-[#F5EFE6] hover:border-[#C8A45D]/35'
                 }`}
               >
-                {cat.name}
+                {label}
               </button>
             );
           })}
@@ -127,70 +143,75 @@ export const DigitalMenuSection: React.FC<DigitalMenuSectionProps> = ({
             </div>
           ) : (
             <div className="rounded-sm card-surface p-8 text-center">
-              <p className="text-[#F5EFE6] font-serif text-2xl">No matching dishes found</p>
-              <p className="text-sm text-[#B6ADA0] mt-2">
-                Clear your search query or choose another category above.
-              </p>
+              <p className="text-[#F5EFE6] font-serif text-2xl">{t.menu.noResultsTitle}</p>
+              <p className="text-sm text-[#B6ADA0] mt-2">{t.menu.noResultsDesc}</p>
             </div>
           )
         ) : (
-          <div className="rounded-sm card-surface p-6 sm:p-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="rounded-sm card-surface p-5 sm:p-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
               {activeCategory.photoSrc && (
                 <div className="lg:col-span-3">
                   <div className="aspect-[4/3] lg:aspect-square rounded-sm overflow-hidden border border-[#C8A45D]/20 bg-[#0D0D10]">
                     <img
                       src={activeCategory.photoSrc}
-                      alt={`${activeCategory.name} at Black Bird's Cafe`}
+                      alt={activeName}
                       className={`w-full h-full object-cover ${
                         activeCategory.id === 'mocktails' ? 'object-right' : 'object-center'
                       }`}
                       loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                     />
                   </div>
                 </div>
               )}
 
-              <div className={`${activeCategory.photoSrc ? 'lg:col-span-5' : 'lg:col-span-8'} space-y-4`}>
-                <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.2em] text-[#C8A45D]">
-                  <span>Selected Category</span>
+              <div
+                className={`${activeCategory.photoSrc ? 'lg:col-span-5' : 'lg:col-span-8'} space-y-4`}
+              >
+                <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-[#C8A45D]">
+                  <span>{t.menu.selectedCategory}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{activeCategory.serviceNote}</span>
+                  <span>{t.showcase.serviceNote}</span>
                 </div>
                 <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-[#F5EFE6]">
-                  {activeCategory.name}
+                  {activeName}
                 </h3>
                 <p className="text-[#B6ADA0] text-base leading-relaxed max-w-2xl">
-                  {activeCategory.subtitle}. Prepared fresh to order for Dine-in &amp; Takeaway.
-                  Request today&apos;s complete {activeCategory.name} menu &amp; ₹ pricing directly
-                  on WhatsApp or by calling our Naroda counter.
+                  {activeSubtitle}. {t.menu.categoryBodyPrefix} {t.menu.categoryBodySuffix}
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#B6ADA0]">
-                  <span>Typical Spend: {CAFE_INFO.priceRange}</span>
+                  <span>
+                    {t.menu.typicalSpend}: {CAFE_INFO.priceRange}
+                  </span>
                   <span aria-hidden="true">·</span>
-                  <span>Hours: {CAFE_INFO.openingHours}</span>
+                  <span>
+                    {t.menu.hoursLabel}: {t.contact.hoursValue}
+                  </span>
                 </div>
               </div>
 
               <div className="lg:col-span-4 flex flex-col gap-3">
                 <a
-                  href={buildWhatsAppUrl(
-                    `Hello Black Bird's Cafe, please share today's ${activeCategory.name} menu and prices.`
-                  )}
+                  href={buildWhatsAppUrl(`${t.menu.whatsappGreeting} ${activeName}`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-[#F5EFE6] bg-[#D95D24] hover:bg-[#EA7339] rounded-sm transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2.5 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-[#F5EFE6] bg-[#D95D24] hover:bg-[#EA7339] rounded-sm transition-colors text-center"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  Request {activeCategory.name} Menu
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span>
+                    {t.menu.requestMenuBtn} — {activeName}
+                  </span>
                 </a>
                 <a
                   href={CAFE_INFO.phoneHref}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-[#F5EFE6] border border-[#C8A45D]/35 hover:border-[#D95D24] rounded-sm transition-colors whitespace-nowrap tabular-nums"
+                  className="inline-flex items-center justify-center gap-2.5 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-[#F5EFE6] border border-[#C8A45D]/35 hover:border-[#D95D24] rounded-sm transition-colors text-center tabular-nums"
                 >
-                  <Phone className="w-4 h-4 text-[#C8A45D]" />
-                  Call {CAFE_INFO.phoneDisplay}
+                  <Phone className="w-4 h-4 text-[#C8A45D] shrink-0" />
+                  <span>
+                    {t.menu.callBtn} {CAFE_INFO.phoneDisplay}
+                  </span>
                 </a>
               </div>
             </div>

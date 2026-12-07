@@ -13,6 +13,26 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
   html,
   body {
     background-color: #0B0B0C;
@@ -21,12 +41,51 @@
     overflow-x: clip;
   }
 
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  main > section:not(#home) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 760px;
+  }
+
   h1,
   h2,
   h3,
   .font-display {
     font-family: var(--font-serif);
     text-wrap: balance;
+  }
+
+  :lang(gu) body,
+  :lang(gu) {
+    font-family: "Noto Sans Gujarati", var(--font-sans);
+    line-height: 1.65;
+  }
+
+  :lang(gu) h1,
+  :lang(gu) h2,
+  :lang(gu) h3,
+  :lang(gu) .font-serif,
+  :lang(gu) .font-display {
+    font-family: "Noto Serif Gujarati", "Noto Sans Gujarati", var(--font-serif);
+    line-height: 1.24;
+  }
+
+  :lang(hi) body,
+  :lang(hi) {
+    font-family: "Noto Sans Devanagari", var(--font-sans);
+    line-height: 1.65;
+  }
+
+  :lang(hi) h1,
+  :lang(hi) h2,
+  :lang(hi) h3,
+  :lang(hi) .font-serif,
+  :lang(hi) .font-display {
+    font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", var(--font-serif);
+    line-height: 1.24;
   }
 }
 
@@ -57,9 +116,66 @@
   background: linear-gradient(90deg, transparent 0%, rgba(200, 164, 93, 0.38) 50%, transparent 100%);
 }
 
+@keyframes floatGentle12 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@keyframes floatGentle14 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes floatGentle10 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.animate-float-hero {
+  animation: floatGentle12 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-a {
+  animation: floatGentle14 3.8s ease-in-out 0.4s infinite;
+  will-change: transform;
+}
+
+.animate-float-b {
+  animation: floatGentle10 4.5s ease-in-out 1.1s infinite;
+  will-change: transform;
+}
+
+.animate-float-c {
+  animation: floatGentle12 4.8s ease-in-out 1.8s infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .animate-float-hero,
+  .animate-float-a,
+  .animate-float-b,
+  .animate-float-c {
+    animation: none !important;
+    transform: none !important;
   }
   *,
   *::before,
