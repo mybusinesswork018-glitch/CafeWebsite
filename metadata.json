@@ -1,0 +1,6 @@
+{
+  "name": "Black Bird's Cafe",
+  "description": "Black Bird's Cafe — Premier cafe, dining & celebration lounge in Naroda, Ahmedabad. Dine-in, takeaway, signature shakes, pizzas, coffee & private celebrations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
